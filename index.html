@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f7f6f2">
+  <title>展示櫃配置｜良和展示櫃</title>
+  <link rel="icon" href="assets/lianghe-mark.png">
+  <link rel="stylesheet" href="styles.css?v=2.3">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+<header>
+  <a class="brand" href="#/configurator"><img src="assets/lianghe-mark.png" alt="" width="44" height="44">良和展示櫃</a>
+  <nav id="nav" aria-label="主選單">
+    <a href="#/configurator">展示櫃配置</a><a href="#/inquiry">特殊客製詢問</a>
+    <a href="#/contact">聯絡我們</a><a href="#/legal">購買須知</a>
+  </nav>
+  <button class="share" id="share"><i data-icon="share"></i>分享配置</button>
+  <button class="mobile" id="menu" aria-label="導覽選單" aria-controls="nav" aria-expanded="false"><i data-icon="menu"></i></button>
+</header>
+<main id="configurator">
+  <section id="stage" aria-label="展示櫃實景預覽">
+    <canvas id="view" tabindex="0" role="button" aria-label="3D 展示櫃，拖曳旋轉，捲動縮放，點擊玻璃或按 Enter 開關門"></canvas>
+    <div id="status" role="status">正在準備 3D 實景…</div>
+    <div class="toolbar">
+      <div class="float segmented" id="rooms" role="group" aria-label="居家空間"></div>
+      <div class="float lightbar">
+        <button id="lights" title="開關燈光" aria-label="開關燈光"><i data-icon="light"></i><span class="switch"></span></button>
+        <button id="lightOptions" aria-controls="lightBox" aria-expanded="false" aria-label="燈光設定"><span id="temp"></span><i data-icon="down"></i></button>
+        <div id="lightBox" class="float" hidden>
+          <strong>燈光設定</strong><div class="field" id="lampCount"></div>
+          <div id="temperature" class="options"></div>
+          <label class="check"><input type="checkbox" data-field="strip">45° LED 燈條 <small class="price-strip"></small></label>
+        </div>
+      </div>
+    </div>
+    <div id="ruler"><span></span></div>
+    <div id="scaleAlert" class="float" hidden></div>
+    <div class="stage-foot">
+      <div class="guide"><i data-icon="orbit"></i>拖曳旋轉<span></span><i data-icon="tap"></i>點擊玻璃開關門</div>
+      <div class="float segmented" id="references" role="group" aria-label="比例參考"></div>
+    </div>
+    <button class="mobile float" id="collapse" aria-label="收合預覽" aria-expanded="true"><i data-icon="up"></i></button>
+  </section>
+  <aside aria-label="客製選項">
+    <div class="scroll" id="panel">
+      <div class="title">
+        <h1>訂製展示櫃</h1>
+        <span class="model">基礎款 <button class="help" data-tip="craft" aria-label="櫃型工藝說明">?</button></span>
+        <button id="reset"><i data-icon="reset"></i>重設</button>
+      </div>
+      <details open>
+        <summary><b>01</b>櫃體尺寸<i data-icon="down"></i></summary>
+        <div class="body" id="dimensions"></div>
+        <div class="notice" id="wide" hidden>寬度較寬，若預計擺放大型 GK 雕像或重物，建議升級加厚膠合玻璃與白鐵承重柱。<button id="upgrade">一鍵套用</button></div>
+        <div class="notice" id="tall" hidden>高窄比例建議靠牆平穩擺放。</div>
+        <div class="notice" id="single" hidden>預設右開門，如需左開請於備註欄特別說明。</div>
+      </details>
+      <details>
+        <summary><b>02</b>門片與背板<small id="doorSummary"></small><i data-icon="down"></i></summary>
+        <div class="body">
+          <div class="field">開門方式</div><div class="options" id="door"></div>
+          <div class="field">背板材質</div><div class="options" id="back"></div>
+          <div class="field">安全門鎖</div><div class="options" id="lock"></div>
+          <div class="notice" id="noLock" hidden>外蓋門不提供加裝安全門鎖</div>
+        </div>
+      </details>
+      <details open>
+        <summary><b>03</b>外觀貼皮<small id="filmSummary"></small><i data-icon="down"></i></summary>
+        <div class="body">
+          <div id="films"></div>
+          <div id="customBox" hidden>
+            <label>色號／風格<input data-field="custom" maxlength="100" placeholder="請輸入想要的色號或風格"></label>
+            <label class="check"><input type="checkbox" data-field="swatch">請良和提供實體波音軟片色卡核對</label>
+            <label>從裝置上傳色卡照即時試貼 3D 預覽<input type="file" id="upload" accept="image/jpeg,image/png,image/webp"></label>
+            <small>照片只在此裝置預覽，不會上傳或存入連結。</small>
+            <button id="clearPhoto" hidden>移除照片</button>
+          </div>
+        </div>
+      </details>
+      <details>
+        <summary><b>04</b>層板與承重<small id="glassSummary"></small><i data-icon="down"></i></summary>
+        <div class="body">
+          <div class="field">玻璃材質<button class="help" data-tip="glass" aria-label="玻璃材質說明">?</button></div>
+          <div class="options" id="glass"></div>
+          <div class="field">支撐方式<button class="help" data-tip="support" aria-label="支撐方式說明">?</button></div>
+          <div class="options" id="support"></div>
+        </div>
+      </details>
+      <details>
+        <summary><b>05</b>燈光配置<small id="lightSummary"></small><i data-icon="down"></i></summary>
+        <div class="body"><div class="options" id="tempPanel"></div>
+          <label class="check"><input type="checkbox" data-field="strip">加裝 45° LED 燈條 <small class="price-strip"></small></label>
+          <p>左右前柱各一條，向內照亮每層收藏。</p>
+        </div>
+      </details>
+      <details>
+        <summary><b>06</b>訂製備註<i data-icon="down"></i></summary>
+        <div class="body"><textarea data-field="notes" aria-label="訂製備註" maxlength="400" rows="4" placeholder="例如開門方向、配送地區與樓層"></textarea>
+        <small>備註會隨連結分享，請勿填寫個人資料。</small></div>
+      </details>
+      <a class="inquiry-link" href="#/inquiry">特殊客製詢問區<i data-icon="arrow"></i></a>
+      <p class="craft">基礎款採用 9 cm 鏤空上座。圍框內側與燈具底板保留原木紋，從上方可查看散熱鰭片與配線。</p>
+    </div>
+    <div class="checkout">
+      <button id="quote" aria-haspopup="dialog"><span>預估總計<i data-icon="up"></i></span><strong id="total"></strong></button>
+      <button class="primary" id="download" disabled><i data-icon="download"></i>下載規格圖卡</button>
+    </div>
+  </aside>
+</main>
+<main id="inquiry" class="page" hidden>
+  <h1>特殊客製詢問區</h1>
+  <p>想訂製特殊尺寸、雙聯櫃或整面展示牆？請寫下需求，再複製詢價單傳給良和。</p>
+  <label>客製需求<textarea id="special" rows="5" maxlength="1500" placeholder="請說明預期尺寸、特殊波音軟片色號、走線、開關或腳輪等需求"></textarea></label>
+  <h2>已選規格與報價</h2><div id="inquirySpecs"></div>
+  <button class="primary" id="copy"><i data-icon="copy"></i>複製完整詢價單</button>
+  <a href="#/contact">聯絡我們</a>
+</main>
+<main id="contact" class="page" hidden>
+  <h1>聯絡我們</h1><p>詢價時請附上規格圖卡或詢價單，方便核對櫃體細節。</p>
+  <dl><dt>Facebook</dt><dd>待提供</dd><dt>LINE</dt><dd>待提供</dd><dt>電話</dt><dd>待提供</dd><dt>地址</dt><dd>待提供</dd><dt>營業時間</dt><dd>待提供</dd></dl>
+  <a href="#/inquiry">前往特殊客製詢問區</a>
+</main>
+<main id="legal" class="page" hidden>
+  <h1>購買須知</h1>
+  <h2>台灣電商法規條款與客製化商品</h2>
+  <p>本頁供試配與詢價，製作前請核對書面規格及正式報價。依《消費者保護法》第 19 條與《通訊交易解除權合理例外情事適用準則》第 2 條，依您個別要求特別製作，且業者已事先告知排除解除權的客製化給付，不適用通訊交易 7 天鑑賞期。僅在既有規格或顏色中選擇，不能據此排除解除權。商品瑕疵仍依法處理。</p>
+  <h2>色差與玻璃承重</h2>
+  <p>3D 畫面受光線及螢幕設定影響，顏色請以實體色卡為準。請先提供收藏品重量及擺放位置，確認各層承重後再均勻放置，避免撞擊或集中載重。高窄櫃請與安裝人員確認防傾倒措施。</p>
+  <h2>配送與空趟</h2>
+  <p>請先量測出入口、樓梯轉角、電梯及搬運動線，告知樓層和現場限制。因提供資訊有誤而無法進場時，空趟或重送費用依雙方事先確認的合理約定與實際責任處理。</p>
+  <h2>隱私權政策與《個人資料保護法》第 8 條告知</h2>
+  <p>本站於瀏覽器處理試貼照片及詢價單。分享連結包含選項、色號和備註，下載圖卡會包含預覽影像。請留意分享對象。</p>
+  <p>若您主動聯繫，良和展示櫃為回覆詢價、製作、配送及售後服務，將於臺灣以電子或紙本方式，在上述目的所需及法定保存期間內，由相關人員與受託配送業者於必要範圍使用您提供的姓名、聯絡方式、收件地址與訂單資料。您可自由選擇是否提供，資料不足可能無法聯繫或配送。</p>
+  <p>您可透過原洽詢管道向良和請求查詢、閱覽、取得複本、補充、更正、停止蒐集、處理或利用及刪除個資。</p>
+  <a href="https://cpc.ey.gov.tw/File/702483788DFAEEDC" rel="noreferrer" target="_blank">行政院消保處裁判案例</a>
+  <a href="https://www.pdpc.gov.tw/News_Content/100/295/" rel="noreferrer" target="_blank">個資法第 8 條</a>
+</main>
+<dialog id="modal" aria-labelledby="modalTitle">
+  <button id="close" aria-label="關閉"><i data-icon="close"></i></button>
+  <h2 id="modalTitle"></h2><div id="modalBody"></div>
+</dialog>
+<div id="tooltip" role="tooltip" hidden></div>
+<div id="toast" role="status" hidden></div>
+<script type="module" src="js/app.js?v=2.3"></script>
+</body>
+</html>
